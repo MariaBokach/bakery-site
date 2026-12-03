@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const numbers = [];
 
         parts.forEach(p => {
-            if (/^-?\d+(\.\d+)?$/.test(p)) {
+            if (/^\d+([.,]\d+)?$/.test(p)) {
                 numbers.push(p);
             } else if (/^[A-ZА-ЯЁ]/.test(p)) {
                 upperWords.push(p);
@@ -89,9 +89,10 @@ document.addEventListener('DOMContentLoaded', () => {
         e.dataTransfer.effectAllowed = 'move';
 
         item.classList.add('dragging');
+        
     });
 
-    block2.addEventListener('dragend', (e) => {
+    document.addEventListener('dragend', (e) => {
         const item = e.target.closest('.item');
         if (item) item.classList.remove('dragging');
     });
@@ -109,10 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
         item.classList.add('dragging');
     });
 
-    block3.addEventListener('dragend', (e) => {
-        const item = e.target.closest('.item');
-        if (item) item.classList.remove('dragging');
-    });
 
     block3.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -138,11 +135,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const itemW = dragging.offsetWidth;
         const itemH = dragging.offsetHeight;
 
-        let leftPx = e.clientX - rect.left - itemW / 2;
-        let topPx = e.clientY - rect.top - itemH / 2;
+        let leftPx = e.clientX - rect.left - itemW;
+        let topPx = e.clientY - rect.top - itemH;
 
-        leftPx = Math.max(0, Math.min(leftPx, rect.width - itemW));
-        topPx = Math.max(0, Math.min(topPx, rect.height - itemH));
+        leftPx = Math.max(0, Math.min(leftPx, itemW));
+        topPx = Math.max(0, Math.min(topPx, itemH));
 
         const leftPercent = (leftPx / rect.width) * 100;
         const topPercent = (topPx / rect.height) * 100;
@@ -181,14 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function insertBlock2(data, idx) {
-        const el = document.createElement('div');
-        el.className = 'item';
-        el.textContent = `${data.key} ${data.value}`;
-        el.dataset.index = idx;
-        el.dataset.key = data.key;
-        el.dataset.value = data.value;
-        el.style.backgroundColor = data.color;
-        el.draggable = true;
+        const el = createItemElement(data, idx);
 
         const children = Array.from(block2.children);
         let insert = false;
